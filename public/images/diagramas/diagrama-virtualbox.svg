@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Linux dentro de una máquina virtual sobre Windows">
+  <rect width="1200" height="675" fill="#f6f9fc"/><text x="70" y="66" fill="#122539" font-family="Arial, sans-serif" font-size="26" font-weight="700">Linux dentro de una máquina virtual</text>
+  <rect x="120" y="130" width="960" height="470" rx="18" fill="#ffffff" stroke="#c9d6e2" stroke-width="3"/>
+  <text x="150" y="172" fill="#5b7186" font-family="Arial, sans-serif" font-size="18">Windows (equipo real)</text>
+  <rect x="220" y="205" width="760" height="340" rx="14" fill="#0d2033"/>
+  <circle cx="262" cy="240" r="7" fill="#ff6b6b"/><circle cx="288" cy="240" r="7" fill="#ffd93d"/><circle cx="314" cy="240" r="7" fill="#6bcb77"/>
+  <text x="250" y="300" fill="#7fe0b0" font-family="Consolas, monospace" font-size="24">usuario@linux:~$</text>
+  <text x="250" y="345" fill="#c9d7e3" font-family="Consolas, monospace" font-size="20">Sistema de archivos aislado</text>
+  <text x="250" y="382" fill="#c9d7e3" font-family="Consolas, monospace" font-size="20">Sin tocar el disco de Windows</text>
+  <text x="250" y="419" fill="#c9d7e3" font-family="Consolas, monospace" font-size="20">Apaga la VM y todo sigue igual</text>
+  <text x="150" y="585" fill="#5b7186" font-family="Arial, sans-serif" font-size="18">VirtualBox · disco virtual en un archivo</text></svg>

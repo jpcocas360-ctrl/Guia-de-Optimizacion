@@ -1,0 +1,336 @@
+---
+import Base from '@/layouts/Base.astro';
+import ChecklistOptimizacion from '@/components/ChecklistOptimizacion';
+import BuscadorProblemas from '@/components/BuscadorProblemas.astro';
+import TarjetaHerramienta from '@/components/TarjetaHerramienta.astro';
+import SemaforoRiesgo from '@/components/SemaforoRiesgo.astro';
+import Aviso from '@/components/Aviso.astro';
+
+import { herramientas } from '@/data/herramientas';
+import { perfiles } from '@/data/perfiles';
+import { getCollection } from 'astro:content';
+
+const guias = (await getCollection('guias')).sort((a, b) => a.data.order - b.data.order);
+const categoriasGuias = [
+  { id: 'optimizar', titulo: 'Optimizar Windows 10/11', descripcion: 'Herramientas, ajustes y recuperación.' },
+  { id: 'reinstalar', titulo: 'Reinstalar Windows', descripcion: 'Preparación, USB e instalación desde fuentes oficiales.' },
+  { id: 'linux', titulo: 'Instalar Linux', descripcion: 'Elige una distribución y pruébala antes de instalar.' },
+] as const;
+
+const pasos = [
+  {
+    n: '1',
+    title: 'Crea un punto de restauración',
+    body: 'Es tu botón de deshacer. Dos minutos ahora te ahorran una tarde si algo sale mal.',
+    href: '/guias/punto-de-restauracion/',
+    link: 'Ver cómo se hace',
+  },
+  {
+    n: '2',
+    title: 'Elige una herramienta y aplica poco',
+    body: 'Empieza quitando bloatware, apps de inicio y telemetría. No marques todo lo que veas.',
+    href: '#herramientas',
+    link: 'Comparar herramientas',
+  },
+  {
+    n: '3',
+    title: 'Comprueba y deshaz si hace falta',
+    body: 'Usa tu PC un día normal. Si wifi, sonido o impresora fallan, sabes exactamente cómo volver atrás.',
+    href: '/guias/deshacer-cambios/',
+    link: 'Cómo deshacer cambios',
+  },
+];
+
+const iconos: Record<string, string> = {
+  gauge: 'M12 14l4-4M5 19a9 9 0 1 1 14 0',
+  gamepad: 'M7 11h2M8 9v4M15 10h.01M18 12h.01M6 7h12a4 4 0 0 1 4 4v3a3 3 0 0 1-5 2l-1-1H8l-1 1a3 3 0 0 1-5-2v-3a4 4 0 0 1 4-4z',
+  shield: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z',
+  battery: 'M3 8h14v8H3zM17 11h3v2h-3M6 11h0M9 11h3',
+  briefcase: 'M4 8h16v11H4zM9 8V6h6v2M4 13h16',
+};
+
+const quickPaths = [
+  { label: 'PC lento o con disco duro', slug: 'pc-lento' },
+  { label: 'Gaming', slug: 'gaming' },
+  { label: 'Privacidad', slug: 'privacidad' },
+  { label: 'Batería en portátil', slug: 'bateria' },
+  { label: 'Equipo de oficina', slug: 'oficina' },
+];
+
+const anclaPerfil = (slug: string) =>
+  slug === 'pc-lento'
+    ? 'pc-lento-o-con-disco-duro'
+    : slug === 'bateria'
+      ? 'bateria-en-portatil'
+      : slug === 'oficina'
+        ? 'oficina-o-estudio'
+        : slug;
+
+const heroFacts = [
+  { value: '5', label: 'herramientas gratuitas verificadas' },
+  { value: String(guias.length), label: 'guías en tres categorías' },
+  { value: '3 min', label: 'para crear tu red de seguridad' },
+];
+---
+
+<Base title="Inicio" description="Guías sencillas para optimizar o reinstalar Windows y empezar con Linux, paso a paso.">
+  <!-- Hero -->
+  <section class="on-night relative overflow-hidden bg-night text-on-night">
+    <div class="hero-grid absolute inset-0" aria-hidden="true"></div>
+    <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#8fc2ff]/50 to-transparent" aria-hidden="true"></div>
+    <div class="wrap relative py-12 lg:py-16">
+      <div class="max-w-3xl">
+        <p class="eyebrow">Windows · Reinstalación · Linux</p>
+        <h1 class="mt-4 text-[2.1rem] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[2.8rem] lg:text-[3.2rem]">
+          Dinos qué le pasa a tu PC y te llevamos <span class="text-[#8fc2ff]">directo a la solución</span>.
+        </h1>
+        <p class="mt-5 max-w-2xl text-[1.05rem] leading-relaxed text-on-night-muted sm:text-[1.12rem]">
+          Busca por síntoma o por palabra («no arranca», «wifi», «iso», «linux») y entra en la guía exacta. Sin leer media web antes. Para abrir una guía completa se solicita iniciar sesión como estudiante.
+        </p>
+      </div>
+
+      <div class="mt-8 max-w-4xl">
+        <BuscadorProblemas />
+      </div>
+
+      <div class="mt-9 grid gap-8 lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-12">
+        <dl class="grid max-w-lg grid-cols-3 gap-4 border-t border-night-line pt-6">
+          {heroFacts.map((f) => (
+            <div>
+              <dt class="sr-only">{f.label}</dt>
+              <dd>
+                <span class="block text-[1.6rem] font-semibold leading-none text-on-night">{f.value}</span>
+                <span class="mt-1.5 block text-[0.82rem] leading-snug text-on-night-muted">{f.label}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div id="checklist" class="scroll-mt-24">
+          <ChecklistOptimizacion client:load />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tres pasos -->
+  <section id="empieza" class="scroll-mt-20 py-16 sm:py-20">
+    <div class="wrap">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Empieza aquí</p>
+        <h2 class="mt-3 text-[2rem] font-semibold tracking-tight sm:text-[2.5rem]">Tres pasos y ningún misterio</h2>
+        <p class="mt-4 text-[1.05rem] leading-relaxed text-muted">
+          Si nunca has tocado ajustes de Windows, este es el orden que menos problemas da. Sigue la lista de comprobación del inicio de arriba a abajo.
+        </p>
+      </div>
+      <ol class="mt-10 grid gap-5 md:grid-cols-3">
+        {pasos.map((p) => (
+          <li class="flex flex-col rounded-lg border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(13,27,42,0.05)]">
+            <span class="flex size-10 items-center justify-center rounded-lg bg-brand-soft font-mono text-[0.95rem] font-medium text-brand-strong">{p.n}</span>
+            <h3 class="mt-4 text-[1.2rem] font-semibold tracking-tight">{p.title}</h3>
+            <p class="mt-2 text-[0.97rem] leading-relaxed text-muted">{p.body}</p>
+            <a href={p.href} class="mt-4 inline-flex min-h-11 items-center self-start text-[0.93rem] font-semibold text-brand-strong underline decoration-brand/30 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink">
+              {p.link}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Herramientas -->
+  <section id="herramientas" class="scroll-mt-20 border-y border-line bg-surface-2 py-16 sm:py-20">
+    <div class="wrap">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div class="max-w-2xl">
+          <p class="eyebrow">Herramientas</p>
+          <h2 class="mt-3 text-[2rem] font-semibold tracking-tight sm:text-[2.5rem]">Cinco herramientas, una sola elección fácil</h2>
+          <p class="mt-4 text-[1.05rem] leading-relaxed text-muted">
+            Todas son gratuitas. PC Manager es la más fácil y oficial de Microsoft; WinScript y Winhance son las más amigables para dar el siguiente paso; WinUtil es más completa; Tiny11 Builder sirve para crear una instalación nueva.
+          </p>
+        </div>
+        <a href="/herramientas/" class="inline-flex min-h-11 shrink-0 items-center self-start text-[0.95rem] font-semibold text-brand-strong underline decoration-brand/30 underline-offset-4 hover:text-ink md:self-auto">
+          Ver tabla comparativa
+        </a>
+      </div>
+      <div class="mt-10 grid gap-5 sm:grid-cols-2">
+        {herramientas.map((tool, i) => <TarjetaHerramienta tool={tool} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Perfiles -->
+  <section id="perfiles" class="scroll-mt-20 py-16 sm:py-20">
+    <div class="wrap">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Ajustes según tu objetivo</p>
+        <h2 class="mt-3 text-[2rem] font-semibold tracking-tight sm:text-[2.5rem]">¿Para qué quieres optimizar tu PC?</h2>
+        <p class="mt-4 text-[1.05rem] leading-relaxed text-muted">
+          No todos los ajustes sirven para todo. Elige tu situación y aplica solo esa lista.
+        </p>
+        <div class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-2">
+          <span class="text-[0.9rem] font-semibold">Atajos:</span>
+          {quickPaths.map((q) => (
+            <a href={`/guias/perfiles-de-ajuste/#${anclaPerfil(q.slug)}`} class="inline-flex min-h-9 items-center rounded-full border border-line bg-surface px-3 text-[0.85rem] font-medium text-ink transition-colors hover:border-brand hover:text-brand-strong">
+              {q.label}
+            </a>
+          ))}
+        </div>
+      </div>
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {perfiles.map((p) => (
+          <article class="flex flex-col rounded-lg border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(13,27,42,0.05)]">
+            <span class="flex size-10 items-center justify-center rounded-lg bg-brand-soft text-brand-strong">
+              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d={iconos[p.icon]}></path>
+              </svg>
+            </span>
+            <h3 class="mt-4 text-[1.15rem] font-semibold tracking-tight">{p.title}</h3>
+            <p class="mt-1.5 text-[0.94rem] leading-relaxed text-muted">{p.problem}</p>
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <SemaforoRiesgo risk={p.risk} short />
+              <span class="font-mono text-[0.78rem] text-muted">con {p.tools.join(' y ')}</span>
+            </div>
+            <ul class="mt-4 space-y-1.5 border-t border-line pt-4 text-[0.92rem] leading-snug">
+              {p.ajustes.slice(0, 3).map((a) => (
+                <li class="flex gap-2">
+                  <span class="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true"></span>
+                  <span>{a}</span>
+                </li>
+              ))}
+            </ul>
+            <a href={`/guias/perfiles-de-ajuste/#${anclaPerfil(p.slug)}`} class="mt-4 inline-flex min-h-11 items-center self-start text-[0.92rem] font-semibold text-brand-strong underline decoration-brand/30 underline-offset-4 hover:text-ink">
+              Ver lista completa
+            </a>
+          </article>
+        ))}
+        <article class="flex flex-col justify-between rounded-lg border border-night-line bg-night p-5 text-on-night">
+          <div>
+            <p class="font-mono text-[0.78rem] text-on-night-muted">Regla de oro</p>
+            <h3 class="mt-2 text-[1.35rem] font-semibold tracking-tight">Una categoría cada vez</h3>
+            <p class="mt-3 text-[0.95rem] leading-relaxed text-on-night-muted">
+              Si cambias muchas cosas de golpe y algo falla, no sabrás qué lo causó. Aplica un bloque, úsalo un día y sigue con el siguiente.
+            </p>
+          </div>
+          <a href="/seguridad/" class="mt-6 inline-flex min-h-11 items-center self-start text-[0.93rem] font-semibold text-[#8fc2ff] underline decoration-[#8fc2ff]/40 underline-offset-4 hover:text-white">
+            Leer las reglas de seguridad
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ISOs -->
+  <section class="border-y border-line bg-surface-2 py-16 sm:py-20">
+    <div class="wrap grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+      <div>
+        <p class="eyebrow">Instalación limpia</p>
+        <h2 class="mt-3 text-[2rem] font-semibold tracking-tight sm:text-[2.5rem]">ISOs modificadas: mejor créala tú</h2>
+        <p class="mt-4 max-w-xl text-[1.05rem] leading-relaxed text-muted">
+          Una ISO modificada es una imagen de instalación de Windows a la que se le quitan apps preinstaladas. Descargar una hecha por desconocidos es arriesgado: puede traer cambios que no ves. La forma más segura es construir la tuya con Tiny11 Builder a partir de la ISO oficial de Microsoft.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="/isos/" class="inline-flex h-11 items-center rounded-md bg-brand px-5 text-[0.95rem] font-semibold text-white transition-[transform,background-color] duration-150 hover:-translate-y-px hover:bg-brand-strong active:translate-y-px">
+            Ver la guía de ISOs
+          </a>
+          <a href="/guias/crear-iso-tiny11/" class="inline-flex h-11 items-center rounded-md border border-line bg-surface px-5 text-[0.95rem] font-semibold text-ink transition-[transform,border-color,color] duration-150 hover:-translate-y-px hover:border-brand hover:text-brand-strong active:translate-y-px">
+            Crear mi ISO paso a paso
+          </a>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <figure class="overflow-hidden rounded-lg border border-line bg-surface shadow-[0_1px_2px_rgba(13,27,42,0.05)]">
+          <img
+            src="/images/herramientas/tiny11-builder.png"
+            alt="Pantalla de bienvenida de Tiny11 Builder con los tres modos: Tiny11, Tiny11 Core y Custom."
+            width="1186"
+            height="848"
+            loading="lazy"
+            decoding="async"
+            class="aspect-[16/10] w-full object-cover object-top"
+          />
+          <figcaption class="border-t border-line px-4 py-3 text-[0.88rem] leading-relaxed text-muted">
+            Tiny11 Builder: eliges el modo y la app prepara la ISO sin modificar la original.
+          </figcaption>
+        </figure>
+        <Aviso variant="warn" title="Antes de descargar una ISO">
+          <p>No tiene soporte de Microsoft, necesita una licencia válida y puede fallar en equipos concretos. Pruébala primero en una máquina virtual y ten copia de seguridad de tus archivos.</p>
+        </Aviso>
+        <div class="rounded-lg border border-line bg-surface p-5">
+          <p class="font-mono text-[0.78rem] text-muted">Qué encontrarás en la sección</p>
+          <ul class="mt-3 space-y-2 text-[0.95rem]">
+            {['Cómo crear tu propia ISO con Tiny11 Builder', 'Enlaces oficiales a tiny11 de NTDEV en archive.org', 'Verificación SHA-256 de la descarga', 'Cómo probarla en una máquina virtual'].map((t) => (
+              <li class="flex gap-2.5">
+                <svg viewBox="0 0 24 24" class="mt-1 size-4 shrink-0 text-safe" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12l4 4L19 6"></path>
+                </svg>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guías -->
+  <section id="guias" class="scroll-mt-20 py-16 sm:py-20">
+    <div class="wrap">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div class="max-w-2xl">
+          <p class="eyebrow">Guías paso a paso</p>
+          <h2 class="mt-3 text-[2rem] font-semibold tracking-tight sm:text-[2.5rem]">Explicado como si nunca lo hubieras hecho</h2>
+          <p class="mt-4 text-[1.05rem] leading-relaxed text-muted">
+            Revisa los títulos y elige una ruta. El índice y esta lista son públicos; al abrir una guía te pediremos iniciar sesión.
+          </p>
+        </div>
+        <a href="/guias/" class="inline-flex min-h-11 shrink-0 items-center self-start text-[0.95rem] font-semibold text-brand-strong underline decoration-brand/30 underline-offset-4 hover:text-ink md:self-auto">
+          Ver las {guias.length} guías
+        </a>
+      </div>
+      <div class="mt-10 grid gap-5 lg:grid-cols-3">
+        {categoriasGuias.map((categoria) => {
+          const grupo = guias.filter((guia) => guia.data.categoria === categoria.id);
+          return (
+            <section class="rounded-lg border border-line bg-surface p-5 sm:p-6" aria-labelledby={`inicio-${categoria.id}`}>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 id={`inicio-${categoria.id}`} class="text-[1.15rem] font-semibold tracking-tight">{categoria.titulo}</h3>
+                  <p class="mt-1 text-[0.88rem] leading-relaxed text-muted">{categoria.descripcion}</p>
+                </div>
+                <span class="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 font-mono text-[0.75rem] text-muted">{grupo.length}</span>
+              </div>
+              <ul class="mt-4 divide-y divide-line border-t border-line">
+                {grupo.map((guia) => (
+                  <li>
+                    <a href={`/guias/${guia.id}/`} class="group flex min-h-11 items-start gap-3 py-3 text-[0.91rem] leading-snug hover:text-brand-strong">
+                      <span class="font-mono text-[0.75rem] text-muted">{String(guia.data.order).padStart(2, '0')}</span>
+                      <span class="flex-1 font-medium">{guia.data.title}</span>
+                      <span class="shrink-0 font-mono text-[0.7rem] text-muted group-hover:text-brand-strong" aria-label="Requiere iniciar sesión">🔒</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Cierre -->
+  <section class="on-night relative overflow-hidden bg-night text-on-night">
+    <div class="hero-grid absolute inset-0" aria-hidden="true"></div>
+    <div class="wrap relative flex flex-col items-start gap-6 py-14 sm:py-16 md:flex-row md:items-center md:justify-between">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Sin prisas y sin miedo</p>
+        <h2 class="mt-3 text-[1.9rem] font-semibold tracking-tight sm:text-[2.4rem]">Tu primer cambio puede ser hoy en tres minutos</h2>
+        <p class="mt-3 text-[1.02rem] leading-relaxed text-on-night-muted">
+          Crea el punto de restauración, elige una herramienta y aplica una sola categoría. Si algo no te convence, siempre hay vuelta atrás.
+        </p>
+      </div>
+      <a href="/guias/punto-de-restauracion/" class="inline-flex h-12 min-h-12 shrink-0 items-center rounded-md bg-white px-6 text-base font-semibold text-night transition-[transform,background-color] duration-150 hover:-translate-y-px hover:bg-brand-soft active:translate-y-px">
+        Crear mi punto de restauración
+      </a>
+    </div>
+  </section>
+</Base>

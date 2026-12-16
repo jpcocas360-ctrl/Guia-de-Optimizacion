@@ -1,0 +1,152 @@
+---
+import Base from '@/layouts/Base.astro';
+import Aviso from '@/components/Aviso.astro';
+import VideoCard from '@/components/VideoCard.astro';
+import { videosSecciones } from '@/data/videos';
+
+const reglas = [
+  {
+    title: 'Crea un punto de restauración primero',
+    body: 'Es la red de seguridad. Si no sabes cómo, la guía te lleva en cuatro pasos.',
+    href: '/guias/punto-de-restauracion/',
+    link: 'Abrir guía',
+  },
+  {
+    title: 'No desactives Defender ni Windows Update en tu equipo principal',
+    body: 'Te ahorras unos pocos recursos a cambio de quedarte sin antivirus y sin parches de seguridad. Si quieres probarlo, hazlo en una máquina virtual.',
+    href: '/faq/',
+    link: 'Ver preguntas frecuentes',
+  },
+  {
+    title: 'Aplica una categoría cada vez',
+    body: 'Cambia privacidad, prueba un día; cambia rendimiento, prueba otro día. Si algo falla sabrás qué lo causó.',
+    href: '/guias/perfiles-de-ajuste/',
+    link: 'Ver ajustes por objetivo',
+  },
+  {
+    title: 'Descarga solo desde la web oficial o GitHub del autor',
+    body: 'No uses instaladores reempaquetados, enlaces acortados de vídeos ni archivos enviados por mensajería.',
+    href: '/herramientas/',
+    link: 'Ver enlaces oficiales',
+  },
+  {
+    title: 'Ten copia de seguridad de tus archivos',
+    body: 'El punto de restauración no guarda documentos, fotos ni partidas guardadas. Copia lo importante a un disco externo o a la nube.',
+    body2: '',
+    href: '/isos/',
+    link: 'Antes de instalar una ISO',
+  },
+  {
+    title: 'Prueba ISOs modificadas en una máquina virtual',
+    body: 'Una ISO modificada no tiene soporte de Microsoft. VirtualBox es gratis y te evita reinstalar tu equipo si algo falla.',
+    href: '/guias/crear-iso-tiny11/',
+    link: 'Ver guía de Tiny11 Builder',
+  },
+];
+
+const noTocar = [
+  'Windows Defender y el antivirus',
+  'Windows Update en el equipo de uso diario',
+  'La memoria virtual (archivo de paginación)',
+  'Servicios de red si no sabes qué hace cada uno',
+  'La gestión térmica y el throttling del portátil',
+];
+---
+
+<Base title="Seguridad y recuperación" description="Reglas de seguridad para optimizar Windows sin romper nada: qué no tocar, cómo deshacer cambios y qué hacer si Windows no arranca.">
+  <section class="border-b border-line bg-surface py-12 sm:py-16">
+    <div class="wrap grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+      <div>
+        <nav aria-label="Ruta de navegación" class="font-mono text-[0.8rem] text-muted">
+          <a href="/" class="hover:text-brand-strong hover:underline hover:underline-offset-4">Inicio</a>
+          <span aria-hidden="true"> / </span>
+          <span aria-current="page">Seguridad</span>
+        </nav>
+        <p class="eyebrow mt-6">Seguridad y recuperación</p>
+        <h1 class="mt-3 max-w-3xl text-[2.2rem] font-semibold leading-[1.06] tracking-[-0.03em] sm:text-[2.9rem]">
+          Cómo optimizar sin quedarte sin PC
+        </h1>
+        <p class="mt-4 max-w-2xl text-[1.05rem] leading-relaxed text-muted">
+          Optimizar es quitar lo que sobra, no apagar lo que protege. Estas son las reglas que aplicamos en todas las guías y lo que debes hacer si algo sale mal.
+        </p>
+      </div>
+      <figure class="overflow-hidden rounded-lg border border-line bg-night shadow-[0_18px_40px_-28px_rgba(13,27,42,0.45)]">
+        <img
+          src="/images/seguridad.svg"
+          alt="Ilustración de un salvavidas azul y verde, símbolo de recuperación y seguridad."
+          width="1200"
+          height="675"
+          loading="eager"
+          decoding="async"
+          class="aspect-video w-full object-cover"
+        />
+      </figure>
+    </div>
+  </section>
+
+  <section class="py-14 sm:py-16">
+    <div class="wrap grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:items-start">
+      <div>
+        <h2 class="text-[1.8rem] font-semibold tracking-tight sm:text-[2.1rem]">Seis reglas que evitan el 90% de los problemas</h2>
+        <ol class="mt-6 grid gap-5 sm:grid-cols-2">
+          {reglas.map((r, i) => (
+            <li class="flex flex-col rounded-lg border border-line bg-surface p-5">
+              <span class="font-mono text-[0.78rem] text-brand-strong">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="mt-2 text-[1.1rem] font-semibold leading-snug tracking-tight">{r.title}</h3>
+              <p class="mt-2 text-[0.94rem] leading-relaxed text-muted">{r.body}</p>
+              <a href={r.href} class="mt-3 inline-flex min-h-10 items-center self-start text-[0.9rem] font-semibold text-brand-strong underline decoration-brand/30 underline-offset-4 hover:text-ink">
+                {r.link}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <aside class="space-y-5 lg:sticky lg:top-24">
+        <Aviso variant="danger" title="Lo que no deberías tocar">
+          <ul class="mt-2 space-y-1.5">
+            {noTocar.map((t) => (
+              <li class="flex gap-2">
+                <span class="mt-2 size-1.5 shrink-0 rounded-full bg-danger" aria-hidden="true"></span>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </Aviso>
+        <div class="rounded-lg border border-line bg-surface p-5">
+          <h2 class="text-[1.1rem] font-semibold tracking-tight">Si algo falla, en este orden</h2>
+          <ol class="mt-3 space-y-2 text-[0.94rem] leading-relaxed">
+            <li><span class="font-semibold">1.</span> Desactiva el ajuste en la herramienta.</li>
+            <li><span class="font-semibold">2.</span> Reinstala lo que quitaste desde Microsoft Store o la web oficial.</li>
+            <li><span class="font-semibold">3.</span> Restaura tu punto de restauración.</li>
+            <li><span class="font-semibold">4.</span> Repara o reinstala Windows con la ISO oficial.</li>
+          </ol>
+          <div class="mt-4 flex flex-col gap-1">
+            <a href="/guias/deshacer-cambios/" class="inline-flex min-h-10 items-center text-[0.92rem] font-semibold text-brand-strong underline decoration-brand/30 underline-offset-4 hover:text-ink">Guía: deshacer cambios</a>
+            <a href="/guias/windows-no-arranca/" class="inline-flex min-h-10 items-center text-[0.92rem] font-semibold text-brand-strong underline decoration-brand/30 underline-offset-4 hover:text-ink">Guía: Windows no arranca</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="pb-14 sm:pb-16">
+    <div class="wrap max-w-3xl">
+      <VideoCard video={videosSecciones.seguridad} titulo="Si ya no arranca: recuperar tus archivos" id="video-seguridad" />
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-surface-2 py-14 sm:py-16">
+    <div class="wrap">
+      <div class="max-w-3xl">
+        <h2 class="text-[1.8rem] font-semibold tracking-tight sm:text-[2.1rem]">¿Por qué el antivirus marca estas herramientas?</h2>
+        <p class="mt-4 text-[1.02rem] leading-relaxed text-muted">
+          WinScript, Winhance y WinUtil desactivan telemetría, cambian opciones del registro y modifican servicios. Ese comportamiento es el mismo que usa malware para ocultarse, así que Defender y otros antivirus pueden mostrar un falso positivo.
+        </p>
+        <p class="mt-3 text-[1.02rem] leading-relaxed text-muted">
+          No significa que sean virus, pero tampoco debes desactivar tu antivirus a ciegas. Descarga siempre desde la web oficial o el GitHub del autor, y si algo no te da confianza, no lo ejecutes. En un equipo de trabajo o de otra persona, pide permiso antes de usar cualquiera de estas herramientas.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

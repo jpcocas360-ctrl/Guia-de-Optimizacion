@@ -1,0 +1,117 @@
+---
+import Base from '@/layouts/Base.astro';
+import FiltroHerramientas from '@/components/FiltroHerramientas';
+import Aviso from '@/components/Aviso.astro';
+import { herramientas, riesgoMeta } from '@/data/herramientas';
+
+const rows = herramientas.map((t) => ({
+  name: t.name,
+  slug: t.slug,
+  os: t.osLabel,
+  ease: t.ease,
+  risk: riesgoMeta[t.risk].label,
+  license: t.license,
+  price: t.freeText,
+  image: t.image.src,
+  contain: t.imageFit === 'contain',
+  best: t.slug === 'pc-manager'
+    ? 'Primera vez y mantenimiento fácil'
+    : t.slug === 'winscript'
+      ? 'Primera vez en Windows 11'
+      : t.slug === 'winhance'
+        ? 'Windows 10 u 11, todo en uno'
+        : t.slug === 'winutil'
+          ? 'Quien ya tiene algo de práctica'
+          : 'Instalación nueva desde cero',
+}));
+---
+
+<Base title="Herramientas" description="Comparativa de PC Manager, WinScript, Winhance, WinUtil y Tiny11 Builder: qué hace cada una, en qué Windows funciona, facilidad, riesgo, licencia, vídeos y cómo deshacer.">
+  <section class="border-b border-line bg-surface py-12 sm:py-16">
+    <div class="wrap">
+      <nav aria-label="Ruta de navegación" class="font-mono text-[0.8rem] text-muted">
+        <a href="/" class="hover:text-brand-strong hover:underline hover:underline-offset-4">Inicio</a>
+        <span aria-hidden="true"> / </span>
+        <span aria-current="page">Herramientas</span>
+      </nav>
+      <p class="eyebrow mt-6">Herramientas</p>
+      <h1 class="mt-3 max-w-3xl text-[2.2rem] font-semibold leading-[1.06] tracking-[-0.03em] sm:text-[2.9rem]">
+        Cinco herramientas para optimizar Windows, explicadas sin tecnicismos
+      </h1>
+      <p class="mt-4 max-w-2xl text-[1.05rem] leading-relaxed text-muted">
+        Todas son gratuitas y solo enlazamos su web oficial o su repositorio de GitHub. Empieza por la que encaja con tu caso y lee la ficha antes de descargar.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-14 sm:py-16">
+    <div class="wrap">
+      <h2 class="text-[1.7rem] font-semibold tracking-tight sm:text-[2rem]">Tabla comparativa</h2>
+      <div class="mt-6 overflow-x-auto rounded-lg border border-line bg-surface">
+        <table class="w-full min-w-[860px] border-collapse text-left text-[0.93rem]">
+          <caption class="sr-only">Comparación de PC Manager, WinScript, Winhance, WinUtil y Tiny11 Builder</caption>
+          <thead>
+            <tr class="border-b border-line bg-surface-2">
+              <th scope="col" class="px-4 py-3 font-semibold">Herramienta</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Windows</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Facilidad</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Riesgo</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Licencia</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Ideal para</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr class="border-b border-line last:border-b-0">
+                <th scope="row" class="px-4 py-3.5 font-semibold">
+                  <a href={`/herramientas/${r.slug}/`} class="flex items-center gap-3 text-brand-strong underline decoration-brand/30 underline-offset-4 hover:text-ink">
+                    <span class:list={[
+                      'block h-9 w-16 shrink-0 overflow-hidden rounded border border-line',
+                      r.contain ? 'bg-brand-soft' : 'bg-night',
+                    ]}>
+                      <img src={r.image} alt="" loading="lazy" decoding="async" class:list={['h-full w-full', r.contain ? 'object-contain p-0.5' : 'object-cover object-top']} />
+                    </span>
+                    <span>{r.name}</span>
+                  </a>
+                </th>
+                <td class="px-4 py-3.5">{r.os}</td>
+                <td class="px-4 py-3.5">{r.ease}</td>
+                <td class="px-4 py-3.5">{r.risk}</td>
+                <td class="px-4 py-3.5">{r.license}</td>
+                <td class="px-4 py-3.5">{r.best}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-[0.86rem] text-muted">Datos tomados de las webs y repositorios oficiales de cada proyecto el 15 de diciembre de 2026.</p>
+
+      <div class="mt-12">
+        <h2 class="text-[1.7rem] font-semibold tracking-tight sm:text-[2rem]">Elige por tu versión de Windows</h2>
+        <p class="mt-2 max-w-2xl text-[1rem] leading-relaxed text-muted">Pulsa un filtro para ver solo las herramientas que funcionan en tu equipo.</p>
+        <div class="mt-6">
+          <FiltroHerramientas client:load tools={herramientas} />
+        </div>
+      </div>
+
+      <div class="mt-10 grid gap-4 md:grid-cols-2">
+        <Aviso variant="info" title="¿Cuál elijo si es mi primera vez?">
+          <p>Empieza por PC Manager: es oficial de Microsoft, gratuita y de riesgo bajo. Cuando quieras más control, sigue con WinScript en Windows 11 o con Winhance en Windows 10 u 11. Aplica primero solo privacidad, apps de inicio y bloatware.</p>
+        </Aviso>
+        <Aviso variant="warn" title="Descarga solo desde la fuente oficial">
+          <p>Cada ficha enlaza la web del autor y su GitHub. Evita instaladores de terceros, vídeos con enlaces acortados o grupos de mensajería.</p>
+        </Aviso>
+      </div>
+
+      <div class="mt-12 rounded-lg border border-line bg-surface p-6">
+        <h2 class="text-[1.35rem] font-semibold tracking-tight">¿Prefieres una ISO modificada?</h2>
+        <p class="mt-2 max-w-2xl text-[0.97rem] leading-relaxed text-muted">
+          Si lo que quieres es una instalación limpia y ligera desde cero, la herramienta es Tiny11 Builder. Te explicamos cómo construir tu propia ISO y qué riesgos tiene.
+        </p>
+        <a href="/isos/" class="mt-3 inline-flex min-h-11 items-center text-[0.95rem] font-semibold text-brand-strong underline decoration-brand/30 underline-offset-4 hover:text-ink">
+          Ir a la sección de ISOs
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

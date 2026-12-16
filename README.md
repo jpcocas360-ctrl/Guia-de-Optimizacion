@@ -12,14 +12,13 @@ Sitio educativo en español con guías paso a paso para optimizar Windows 10 y 1
 
 El buscador y el índice usan un `indice.json` generado en el build (`src/lib/indice.ts`), sin servicios externos ni cookies. Los vídeos se muestran como tarjetas con miniatura y se abren en YouTube en una pestaña nueva.
 
-El sitio usa un servidor Node.js y SQLite para el inicio de sesión de estudiantes, el registro de accesos a guías y el panel administrativo. No se alojan ISOs ni enlaces a descargas de terceros. El inicio, las herramientas, las ISOs, seguridad, preguntas frecuentes y el índice de guías son públicos; el contenido de cada guía requiere sesión de estudiante.
+El sitio es estático y publica todas las guías sin inicio de sesión. GitHub Pages aloja las páginas públicas; no incluye login, registro de accesos ni panel administrativo. No se alojan ISOs ni enlaces a descargas de terceros.
 
 ## Tecnologías
 
 - [Astro](https://astro.build) 5 (salida estática) con content collections y rutas SSR para login, admin y guías
 - Tailwind CSS v4 (`@tailwindcss/vite`, tokens con `@theme inline`)
 - Islas React 19 puntuales: Radix UI, shadcn/ui (button, card, badge, checkbox, accordion) y Motion
-- Node.js standalone + SQLite para sesiones de estudiante y panel administrativo
 - Fuentes autoalojadas con Fontsource: Space Grotesk Variable e IBM Plex Mono
 
 ## Cómo ejecutarlo en local
@@ -63,7 +62,7 @@ docs/                guías de mantenimiento
 
 ## Despliegue
 
-Las páginas públicas se prerenderizan en `dist/`, pero el login, el panel de administración y las guías requieren el servidor Node standalone y SQLite. Por eso, publica el proyecto en un host que ejecute Node; GitHub Pages y otros hosts solo estáticos no pueden atender esas rutas. Después de `npm run build`, inicia con `npm start`. Antes de publicar, cambia `site` en `astro.config.mjs` por tu dominio real (ahora es `https://optimizawindows.example`) y configura credenciales propias.
+El workflow `.github/workflows/deploy.yml` compila y publica el sitio en GitHub Pages al actualizar `main`. En la configuración del repositorio, activa Pages con **GitHub Actions** como fuente. La URL prevista es `https://jpcocas360-ctrl.github.io/Guia-de-Optimizacion/`.
 
 ## Aviso
 

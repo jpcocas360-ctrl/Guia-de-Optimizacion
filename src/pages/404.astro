@@ -1,0 +1,33 @@
+---
+import Base from '@/layouts/Base.astro';
+---
+
+<Base title="Página no encontrada" description="La página que buscas no existe o ha cambiado de dirección.">
+  <section class="py-16 sm:py-24">
+    <div class="wrap grid max-w-4xl gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+      <div>
+        <p class="eyebrow">Error 404</p>
+        <h1 class="mt-3 text-[2.3rem] font-semibold leading-tight tracking-tight sm:text-[3rem]">Esta página no existe</h1>
+        <p class="mt-4 text-[1.05rem] leading-relaxed text-muted">
+          Puede que el enlace esté mal escrito o que la guía haya cambiado de dirección. Prueba desde el inicio o busca en las secciones principales.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/" class="inline-flex h-11 items-center rounded-md bg-brand px-5 text-[0.95rem] font-semibold text-white transition-[transform,background-color] hover:-translate-y-px hover:bg-brand-strong">Ir al inicio</a>
+          <a href="/herramientas/" class="inline-flex h-11 items-center rounded-md border border-line bg-surface px-5 text-[0.95rem] font-semibold transition-colors hover:border-brand hover:text-brand-strong">Ver herramientas</a>
+          <a href="/guias/" class="inline-flex h-11 items-center rounded-md border border-line bg-surface px-5 text-[0.95rem] font-semibold transition-colors hover:border-brand hover:text-brand-strong">Ver guías</a>
+        </div>
+      </div>
+      <figure class="overflow-hidden rounded-lg border border-line bg-night shadow-[0_18px_40px_-28px_rgba(13,27,42,0.45)]">
+        <img
+          src="/images/faq.svg"
+          alt="Ilustración de dos bocadillos de conversación, símbolo de una pregunta sin respuesta."
+          width="1200"
+          height="675"
+          loading="eager"
+          decoding="async"
+          class="aspect-video w-full object-cover"
+        />
+      </figure>
+    </div>
+  </section>
+</Base>

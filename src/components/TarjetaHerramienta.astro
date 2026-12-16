@@ -1,0 +1,49 @@
+---
+import type { Tool } from '@/data/herramientas';
+import { riesgoMeta } from '@/data/herramientas';
+import { Badge } from '@/components/ui/badge';
+
+interface Props {
+  tool: Tool;
+  index?: number;
+}
+
+const { tool, index } = Astro.props;
+const riskVariant = { safe: 'safe', warn: 'warn', danger: 'danger' } as const;
+const contain = tool.imageFit === 'contain';
+---
+
+<article class="group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(13,27,42,0.05)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-[0_10px_28px_-16px_rgba(11,92,214,0.5)] sm:p-6">
+  <div class:list={[
+    '-mx-5 -mt-5 mb-5 overflow-hidden border-b border-line sm:-mx-6 sm:-mt-6',
+    contain ? 'bg-gradient-to-br from-brand-soft via-surface-2 to-surface' : 'bg-night',
+  ]}>
+    <img
+      src={tool.image.src}
+      alt={tool.image.alt}
+      width="1280"
+      height="720"
+      loading="lazy"
+      decoding="async"
+      class:list={[
+        'aspect-[16/10] w-full',
+        contain ? 'object-contain px-4 pt-4' : 'object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]',
+      ]}
+    />
+  </div>
+  <div class="flex items-baseline justify-between gap-3">
+    <p class="font-mono text-[0.78rem] text-muted">{tool.maker}</p>
+    {index !== undefined && <span class="font-mono text-[0.75rem] text-muted" aria-hidden="true">0{index + 1}</span>}
+  </div>
+  <h3 class="mt-1 text-[1.4rem] font-semibold tracking-tight">
+    <a href={`/herramientas/${tool.slug}/`} class="after:absolute after:inset-0 after:rounded-lg group-hover:text-brand-strong">
+      {tool.name}
+    </a>
+  </h3>
+  <p class="mt-2 text-[0.97rem] leading-relaxed text-muted">{tool.tagline}</p>
+  <div class="mt-auto flex flex-wrap gap-2 pt-5">
+    <Badge variant="brand">{tool.osLabel}</Badge>
+    <Badge variant="neutral">{tool.ease}</Badge>
+    <Badge variant={riskVariant[riesgoMeta[tool.risk].variant]}>{riesgoMeta[tool.risk].label}</Badge>
+  </div>
+</article>

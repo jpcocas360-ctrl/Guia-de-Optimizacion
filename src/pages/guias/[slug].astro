@@ -1,0 +1,178 @@
+---
+import Base from '@/layouts/Base.astro';
+import { getCollection, getEntry, render } from 'astro:content';
+import Aviso from '@/components/Aviso.astro';
+import CatalogoDistros from '@/components/CatalogoDistros.astro';
+import VideoCard from '@/components/VideoCard.astro';
+import IndiceGuia from '@/components/IndiceGuia.astro';
+import { videosGuias } from '@/data/videos';
+import { faq, glosario } from '@/data/faq';
+import { normalizar } from '@/lib/indice';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const guias = await getCollection('guias');
+  return guias.map((guia) => ({ params: { slug: guia.id } }));
+}
+
+const entry = await getEntry('guias', Astro.params.slug ?? '');
+if (!entry) return Astro.redirect('/guias/');
+
+const { Content, headings } = await render(entry);
+
+const pasos = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text }));
+const video = videosGuias[entry.id];
+
+const claves = new Set(
+  normalizar(`${entry.data.title} ${entry.data.description}`)
+    .split(' ')
+    .filter((t) => t.length > 4),
+);
+const puntuarTexto = (texto: string) =>
+  normalizar(texto)
+    .split(' ')
+    .filter((w) => claves.has(w)).length;
+
+const glosarioRelacionado = glosario
+  .map((g) => ({ ...g, puntos: puntuarTexto(`${g.termino} ${g.definicion}`) }))
+  .filter((g) => g.puntos > 0)
+  .sort((a, b) => b.puntos - a.puntos)
+  .slice(0, 3);
+const preguntasRelacionadas = faq
+  .map((f) => ({ ...f, puntos: puntuarTexto(`${f.question} ${f.answer}`) }))
+  .filter((f) => f.puntos > 0)
+  .sort((a, b) => b.puntos - a.puntos)
+  .slice(0, Math.max(0, 3 - glosarioRelacionado.length));
+const tieneRelacionadas = glosarioRelacionado.length + preguntasRelacionadas.length > 0;
+
+const all = (await getCollection('guias'))
+  .filter((g) => g.data.categoria === entry.data.categoria)
+  .sort((a, b) => a.data.order - b.data.order);
+const idx = all.findIndex((g) => g.id === entry.id);
+const prev = idx > 0 ? all[idx - 1] : null;
+const next = idx < all.length - 1 ? all[idx + 1] : null;
+const categorias = {
+  optimizar: 'Optimizar Windows 10/11',
+  reinstalar: 'Reinstalar Windows',
+  linux: 'Instalar Linux',
+};
+---
+
+<Base title={entry.data.title} description={entry.data.description}>
+  <article>
+    <header class="border-b border-line bg-surface py-12 sm:py-14">
+      <div class="wrap max-w-3xl">
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <nav aria-label="Ruta de navegación" class="font-mono text-[0.8rem] text-muted">
+            <a href="/" class="hover:text-brand-strong hover:underline hover:underline-offset-4">Inicio</a>
+            <span aria-hidden="true"> / </span>
+            <a href="/guias/" class="hover:text-brand-strong hover:underline hover:underline-offset-4">Guías</a>
+            <span aria-hidden="true"> / </span>
+            <span aria-current="page">{categorias[entry.data.categoria]} · Guía {String(entry.data.order).padStart(2, '0')}</span>
+          </nav>
+        </div>
+        <div class="mt-6 flex flex-wrap items-center gap-2 font-mono text-[0.78rem]">
+          <span class="rounded-full bg-brand-soft px-2.5 py-1 font-medium text-brand-strong">{entry.data.level}</span>
+          <span class="rounded-full bg-surface-2 px-2.5 py-1 text-muted">{entry.data.minutes} min de lectura</span>
+          <span class="text-muted">Actualizado el {new Date(entry.data.updated + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+        </div>
+        <h1 class="mt-4 text-[2.1rem] font-semibold leading-[1.07] tracking-[-0.03em] sm:text-[2.7rem]">{entry.data.title}</h1>
+        <p class="mt-4 text-[1.1rem] leading-relaxed text-muted">{entry.data.description}</p>
+        <figure class="mt-7 overflow-hidden rounded-lg border border-line bg-night shadow-[0_18px_40px_-28px_rgba(13,27,42,0.45)]">
+          <img
+            src={entry.data.image}
+            alt={entry.data.imageAlt}
+            width="1200"
+            height="675"
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+            class="aspect-video w-full object-cover object-top"
+          />
+        </figure>
+      </div>
+    </header>
+
+    <div class="wrap max-w-5xl py-10 sm:py-14">
+      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start lg:gap-10">
+        {pasos.length >= 3 && (
+          <aside class="mb-8 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:mb-0" aria-label="En esta guía">
+            <IndiceGuia pasos={pasos} />
+          </aside>
+        )}
+        <div class="min-w-0 lg:col-start-1 lg:row-start-1">
+          <div class="prose-guide">
+            <Content />
+          </div>
+          {entry.data.catalogo === 'distros' && <CatalogoDistros />}
+
+          {video && (
+            <div class="mt-10">
+              <VideoCard video={video} />
+            </div>
+          )}
+
+      <div class="mt-10">
+        {entry.data.categoria === 'linux' ? (
+          <Aviso variant="info" title="¿Algo no ha salido como esperabas?">
+            <p>Si el instalador te muestra un disco o una opción que no entiendes, cancela antes de confirmar cambios. Consulta la documentación oficial de tu distribución o vuelve a la <a href="/guias/elige-tu-distribucion-linux/" class="font-semibold text-brand-strong underline underline-offset-2">guía para elegir Linux</a>.</p>
+          </Aviso>
+        ) : (
+          <Aviso variant="info" title="¿Algo no ha salido como esperabas?">
+            <p>Vuelve al <a href="/guias/punto-de-restauracion/" class="font-semibold text-brand-strong underline underline-offset-2">punto de restauración</a> o consulta <a href="/guias/deshacer-cambios/" class="font-semibold text-brand-strong underline underline-offset-2">cómo deshacer los cambios</a>. En <a href="/seguridad/" class="font-semibold text-brand-strong underline underline-offset-2">Seguridad</a> tienes qué hacer si Windows no arranca.</p>
+          </Aviso>
+        )}
+      </div>
+
+      {tieneRelacionadas && (
+        <section aria-labelledby="si-te-perdiste" class="mt-10 rounded-lg border border-line bg-surface p-5">
+          <h2 id="si-te-perdiste" class="text-[1.2rem] font-semibold tracking-tight">Si te perdiste</h2>
+          <ul class="mt-3 space-y-3">
+            {glosarioRelacionado.map((g) => (
+              <li>
+                <a href="/faq/" class="group block">
+                  <span class="text-[0.95rem] font-semibold text-ink group-hover:text-brand-strong">{g.termino}</span>
+                  <span class="mt-0.5 block text-[0.9rem] leading-relaxed text-muted">
+                    {g.definicion.slice(0, 110)}{g.definicion.length > 110 ? '…' : ''}
+                  </span>
+                </a>
+              </li>
+            ))}
+            {preguntasRelacionadas.map((f) => (
+              <li>
+                <a href="/faq/" class="text-[0.95rem] font-semibold text-ink hover:text-brand-strong">{f.question}</a>
+              </li>
+            ))}
+          </ul>
+          <a href="/faq/" class="mt-4 inline-flex min-h-11 items-center text-[0.92rem] font-semibold text-brand-strong underline decoration-brand/30 underline-offset-4 hover:text-ink">
+            Ver todas las preguntas y el glosario
+          </a>
+        </section>
+      )}
+
+      <nav aria-label="Otras guías" class="mt-10 grid gap-4 border-t border-line pt-8 sm:grid-cols-2">
+        {prev ? (
+          <a href={`/guias/${prev.id}/`} class="group flex items-center gap-4 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-brand/50">
+            <img src={prev.data.image} alt="" width="1200" height="675" loading="lazy" decoding="async" class="h-14 w-24 shrink-0 rounded-md border border-line bg-night object-cover object-top" />
+            <span>
+              <span class="font-mono text-[0.75rem] text-muted">Anterior</span>
+              <span class="mt-1 block font-semibold leading-snug group-hover:text-brand-strong">{prev.data.title}</span>
+            </span>
+          </a>
+        ) : <span></span>}
+        {next && (
+          <a href={`/guias/${next.id}/`} class="group flex flex-row-reverse items-center gap-4 rounded-lg border border-line bg-surface p-4 text-right transition-colors hover:border-brand/50">
+            <img src={next.data.image} alt="" width="1200" height="675" loading="lazy" decoding="async" class="h-14 w-24 shrink-0 rounded-md border border-line bg-night object-cover object-top" />
+            <span>
+              <span class="font-mono text-[0.75rem] text-muted">Siguiente</span>
+              <span class="mt-1 block font-semibold leading-snug group-hover:text-brand-strong">{next.data.title}</span>
+            </span>
+          </a>
+        )}
+      </nav>
+        </div>
+      </div>
+    </div>
+  </article>
+</Base>

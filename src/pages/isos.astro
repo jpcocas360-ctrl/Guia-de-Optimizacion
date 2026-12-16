@@ -1,0 +1,234 @@
+---
+import Base from '@/layouts/Base.astro';
+import Aviso from '@/components/Aviso.astro';
+import CopiarComando from '@/components/CopiarComando';
+import VideoCard from '@/components/VideoCard.astro';
+import { videosSecciones } from '@/data/videos';
+import { isosNtdev, isosArm64, enlacesIso, pasosIso } from '@/data/isos';
+---
+
+<Base title="ISOs modificadas" description="Qué es una ISO modificada de Windows, cómo crear la tuya con Tiny11 Builder desde una ISO oficial de Microsoft, enlaces oficiales a tiny11 de NTDEV y cómo probarla con seguridad.">
+  <section class="on-night relative overflow-hidden bg-night text-on-night">
+    <div class="hero-grid absolute inset-0" aria-hidden="true"></div>
+    <div class="wrap relative py-12 sm:py-16">
+      <nav aria-label="Ruta de navegación" class="font-mono text-[0.8rem] text-on-night-muted">
+        <a href="/" class="hover:text-white hover:underline hover:underline-offset-4">Inicio</a>
+        <span aria-hidden="true"> / </span>
+        <span aria-current="page">ISOs</span>
+      </nav>
+      <p class="eyebrow mt-6">Instalación limpia</p>
+      <h1 class="mt-3 max-w-3xl text-[2.2rem] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[3rem]">
+        ISOs modificadas de Windows: qué son y por qué conviene crearlas tú
+      </h1>
+      <p class="mt-4 max-w-2xl text-[1.08rem] leading-relaxed text-on-night-muted">
+        Una ISO modificada es una imagen de instalación de Windows a la que se le quitan aplicaciones y se le ajustan opciones. Puede hacer que un equipo antiguo vaya más fluido, pero no es magia y tiene riesgos que debes conocer.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-14 sm:py-16">
+    <div class="wrap grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:items-start">
+      <div>
+        <h2 class="text-[1.8rem] font-semibold tracking-tight sm:text-[2.1rem]">Lo que debes saber antes</h2>
+        <ul class="mt-5 space-y-3">
+          {[
+            'No tiene soporte de Microsoft. Si algo falla, la respuesta oficial será reinstalar con una imagen original.',
+            'Necesitas una licencia válida de Windows. Una ISO modificada no incluye licencia ni la activa.',
+            'Puede romper funciones concretas: idiomas, actualizaciones acumulativas, tienda, juegos o controladores.',
+            'Una ISO descargada de un sitio desconocido puede incluir cambios maliciosos que no ves. Por eso preferimos que la construyas tú desde una ISO oficial.',
+            'El modo Core de Tiny11 no recibe actualizaciones, no tiene recuperación y desactiva Defender: solo vale para máquinas virtuales de prueba.',
+          ].map((t) => (
+            <li class="flex gap-3 text-[1rem] leading-relaxed">
+              <span class="mt-2 size-1.5 shrink-0 rounded-full bg-warn" aria-hidden="true"></span>
+              <span>{t}</span>
+            </li>
+          ))}
+        </ul>
+        <div class="mt-6">
+          <Aviso variant="warn" title="Prueba siempre antes de instalar">
+            <p>Monta la ISO en una máquina virtual (VirtualBox o Hyper-V) y comprueba que arranca y que funcionan wifi, sonido y tus programas. Ten copia de seguridad de tus archivos antes de tocar el equipo real.</p>
+          </Aviso>
+        </div>
+      </div>
+
+      <aside class="rounded-lg border border-line bg-surface p-5 sm:p-6">
+        <h2 class="text-[1.15rem] font-semibold tracking-tight">Los tres caminos, ordenados por seguridad</h2>
+        <ol class="mt-4 space-y-4">
+          <li class="rounded-lg border border-safe/30 bg-safe-soft/50 p-4">
+            <p class="font-semibold">1. Crear tu propia ISO con Tiny11 Builder</p>
+            <p class="mt-1 text-[0.92rem] leading-relaxed text-muted">Partes de una ISO oficial de Microsoft. Es la opción recomendada.</p>
+            <a href="#crear" class="mt-2 inline-flex min-h-9 items-center text-[0.9rem] font-semibold text-brand-strong underline underline-offset-4">Ir a los pasos</a>
+          </li>
+          <li class="rounded-lg border border-line bg-surface-2 p-4">
+            <p class="font-semibold">2. Descargar tiny11 publicado por NTDEV</p>
+            <p class="mt-1 text-[0.92rem] leading-relaxed text-muted">Es el autor de Tiny11 Builder. Aun así, es una ISO ya modificada: pruébala en máquina virtual.</p>
+            <a href="#descargar" class="mt-2 inline-flex min-h-9 items-center text-[0.9rem] font-semibold text-brand-strong underline underline-offset-4">Ver enlaces y tamaños</a>
+          </li>
+          <li class="rounded-lg border border-line bg-surface-2 p-4">
+            <p class="font-semibold">3. Instalar Windows oficial y optimizarlo después</p>
+            <p class="mt-1 text-[0.92rem] leading-relaxed text-muted">La opción más estable: ISO oficial de Microsoft y luego WinScript o Winhance.</p>
+            <a href="/herramientas/" class="mt-2 inline-flex min-h-9 items-center text-[0.9rem] font-semibold text-brand-strong underline underline-offset-4">Ver herramientas</a>
+          </li>
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  <section id="crear" class="scroll-mt-20 border-y border-line bg-surface-2 py-14 sm:py-16">
+    <div class="wrap">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Opción recomendada</p>
+        <h2 class="mt-3 text-[1.9rem] font-semibold tracking-tight sm:text-[2.3rem]">Crea tu ISO con Tiny11 Builder</h2>
+        <p class="mt-3 text-[1.02rem] leading-relaxed text-muted">
+          Tiny11 Builder es una aplicación gratuita de NTDEV. Toma una ISO oficial de Windows 11, quita aplicaciones preinstaladas y guarda una imagen nueva sin tocar la original.
+        </p>
+      </div>
+
+      <figure class="mx-auto mt-8 max-w-[860px] overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_40px_-28px_rgba(13,27,42,0.45)]">
+        <img
+          src="/images/herramientas/tiny11-builder.png"
+          alt="Pantalla de bienvenida de Tiny11 Builder con los tres modos: Tiny11, Tiny11 Core y Custom."
+          width="1186"
+          height="848"
+          loading="lazy"
+          decoding="async"
+          class="w-full"
+        />
+        <figcaption class="border-t border-line px-4 py-3 text-[0.88rem] leading-relaxed text-muted">
+          Tiny11 Builder: eliges uno de los tres modos y la app prepara la ISO sin modificar la original.
+        </figcaption>
+      </figure>
+
+      <div class="mx-auto mt-8 max-w-[860px]">
+        <VideoCard video={videosSecciones.isos} titulo="Míralo en vídeo: una ISO ligera en la práctica" id="video-isos" />
+      </div>
+
+      <div class="mt-8 grid gap-5 md:grid-cols-2">
+        <div class="rounded-lg border border-line bg-surface p-5 sm:p-6">
+          <h3 class="text-[1.1rem] font-semibold tracking-tight">Descarga Tiny11 Builder</h3>
+          <p class="mt-2 text-[0.95rem] leading-relaxed text-muted">Elige x64 para Intel o AMD, o ARM64 para equipos ARM. Descomprime el ZIP completo y abre Tiny11Builder.exe.</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a href={enlacesIso.builderReleases} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-md bg-brand px-4 text-[0.92rem] font-semibold text-white transition-[transform,background-color] hover:-translate-y-px hover:bg-brand-strong">
+              GitHub Releases
+            </a>
+            <a href={enlacesIso.builderRepo} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 text-[0.92rem] font-semibold transition-colors hover:border-brand hover:text-brand-strong">
+              Código y guía
+            </a>
+          </div>
+        </div>
+        <div class="rounded-lg border border-line bg-surface p-5 sm:p-6">
+          <h3 class="text-[1.1rem] font-semibold tracking-tight">Consigue la ISO oficial</h3>
+          <p class="mt-2 text-[0.95rem] leading-relaxed text-muted">Descarga Windows 11 directamente de Microsoft. Tiny11 Builder necesita una imagen de 22H2 o superior.</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a href={enlacesIso.isoOficial} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-md bg-brand px-4 text-[0.92rem] font-semibold text-white transition-[transform,background-color] hover:-translate-y-px hover:bg-brand-strong">
+              Web oficial de Microsoft
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <ol class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {pasosIso.map((p, i) => (
+          <li class="flex flex-col rounded-lg border border-line bg-surface p-5">
+            <span class="font-mono text-[0.78rem] text-brand-strong">Paso {i + 1}</span>
+            <h3 class="mt-2 text-[1.08rem] font-semibold leading-snug tracking-tight">{p.title.replace(/^\d+\.\s*/, '')}</h3>
+            <p class="mt-2 text-[0.94rem] leading-relaxed text-muted">{p.body}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="mt-8 grid gap-5 md:grid-cols-2">
+        <div class="rounded-lg border border-line bg-surface p-5 sm:p-6">
+          <h3 class="text-[1.1rem] font-semibold tracking-tight">Crea el USB arrancable</h3>
+          <p class="mt-2 text-[0.94rem] leading-relaxed text-muted">Usa Rufus para un solo sistema o Ventoy si quieres llevar varias ISOs en el mismo USB.</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a href={enlacesIso.rufus} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 text-[0.92rem] font-semibold transition-colors hover:border-brand hover:text-brand-strong">Rufus (web oficial)</a>
+            <a href={enlacesIso.ventoy} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 text-[0.92rem] font-semibold transition-colors hover:border-brand hover:text-brand-strong">Ventoy (web oficial)</a>
+            <a href="/guias/usb-arrancable-rufus-ventoy/" class="inline-flex min-h-11 items-center text-[0.92rem] font-semibold text-brand-strong underline underline-offset-4">Ver guía</a>
+          </div>
+        </div>
+        <div class="rounded-lg border border-line bg-surface p-5 sm:p-6">
+          <h3 class="text-[1.1rem] font-semibold tracking-tight">Pruébala en una máquina virtual</h3>
+          <p class="mt-2 text-[0.94rem] leading-relaxed text-muted">VirtualBox es gratis. Crea una máquina virtual, monta la ISO y comprueba que todo funciona antes de instalarla en tu PC.</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a href={enlacesIso.vmVirtualBox} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 text-[0.92rem] font-semibold transition-colors hover:border-brand hover:text-brand-strong">VirtualBox (web oficial)</a>
+            <a href="/guias/crear-iso-tiny11/" class="inline-flex min-h-11 items-center text-[0.92rem] font-semibold text-brand-strong underline underline-offset-4">Guía completa</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="descargar" class="scroll-mt-20 py-14 sm:py-16">
+    <div class="wrap">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Descarga directa del autor</p>
+        <h2 class="mt-3 text-[1.9rem] font-semibold tracking-tight sm:text-[2.3rem]">tiny11 de NTDEV en archive.org</h2>
+        <p class="mt-3 text-[1.02rem] leading-relaxed text-muted">
+          NTDEV publica sus imágenes tiny11 en archive.org. Son ISOs ya modificadas: descárgalas solo desde estos enlaces del autor y pruébalas en una máquina virtual antes de usarlas en un equipo real.
+        </p>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={enlacesIso.archive} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-md bg-ink px-5 text-[0.93rem] font-semibold text-white transition-[transform,background-color] hover:-translate-y-px hover:bg-brand-strong">
+          Página del proyecto en archive.org
+        </a>
+        <a href={enlacesIso.archiveDownload} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-5 text-[0.93rem] font-semibold transition-colors hover:border-brand hover:text-brand-strong">
+          Lista de archivos
+        </a>
+      </div>
+
+      <div class="mt-8 overflow-x-auto rounded-lg border border-line bg-surface">
+        <table class="w-full min-w-[760px] border-collapse text-left text-[0.93rem]">
+          <caption class="sr-only">Archivos tiny11 25H2 publicados por NTDEV</caption>
+          <thead>
+            <tr class="border-b border-line bg-surface-2">
+              <th scope="col" class="px-4 py-3 font-semibold">Imagen</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Archivo</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Tamaño</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Fecha</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Aviso</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...isosNtdev, ...isosArm64.map((i) => ({ ...i, detalle: 'Imagen Core para equipos ARM. Solo para pruebas en máquina virtual.', riesgo: 'danger' as const, etiqueta: 'Solo ARM64 y pruebas' }))].map((iso) => (
+              <tr class="border-b border-line align-top last:border-b-0">
+                <th scope="row" class="px-4 py-4 font-semibold">
+                  <a href={`${enlacesIso.archiveDownload}${iso.archivo}`} target="_blank" rel="noopener noreferrer" class="text-brand-strong underline decoration-brand/30 underline-offset-4 hover:text-ink">{iso.nombre}</a>
+                  <span class="mt-1 block max-w-sm text-[0.86rem] font-normal leading-relaxed text-muted">{iso.detalle}</span>
+                </th>
+                <td class="px-4 py-4 font-mono text-[0.8rem]">{iso.archivo}</td>
+                <td class="px-4 py-4 whitespace-nowrap">{iso.tamano}</td>
+                <td class="px-4 py-4 whitespace-nowrap">{iso.fecha}</td>
+                <td class="px-4 py-4">
+                  <span class={`inline-flex items-center rounded-full px-2.5 py-1 text-[0.78rem] font-semibold ${iso.riesgo === 'danger' ? 'bg-danger-soft text-danger' : 'bg-warn-soft text-warn'}`}>
+                    {iso.etiqueta}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-8 grid gap-5 lg:grid-cols-2">
+        <div class="rounded-lg border border-line bg-surface p-5 sm:p-6">
+          <h3 class="text-[1.1rem] font-semibold tracking-tight">Comprueba la descarga con SHA-256</h3>
+          <p class="mt-2 text-[0.94rem] leading-relaxed text-muted">Cuando termines de descargar, calcula la huella del archivo y compárala con la que publique el autor. Así sabes que no se ha alterado.</p>
+          <div class="mt-4">
+            <CopiarComando client:visible code={'Get-FileHash "C:\\Users\\TuUsuario\\Downloads\\tiny11_25H2_Nov25.iso" -Algorithm SHA256'} note="Cambia la ruta por la carpeta donde guardaste la ISO y ejecútalo en PowerShell." />
+          </div>
+          <a href="/guias/verificar-sha256/" class="mt-3 inline-flex min-h-10 items-center text-[0.92rem] font-semibold text-brand-strong underline decoration-brand/30 underline-offset-4 hover:text-ink">Ver guía de verificación</a>
+        </div>
+        <div class="space-y-4">
+          <Aviso variant="danger" title="Lo que no vas a encontrar aquí">
+            <p>No alojamos ISOs ni enlazamos descargas de terceros, activadores ni versiones "premium". Si un sitio te pide instalar un programa raro para descargar una ISO, cierra la página.</p>
+          </Aviso>
+          <Aviso variant="info" title="¿Solo quieres que tu Windows vaya mejor?">
+            <p>Si no vas a reinstalar, no necesitas una ISO: usa <a href="/herramientas/winscript/" class="font-semibold text-brand-strong underline underline-offset-2">WinScript</a> o <a href="/herramientas/winhance/" class="font-semibold text-brand-strong underline underline-offset-2">Winhance</a> sobre tu instalación actual.</p>
+          </Aviso>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

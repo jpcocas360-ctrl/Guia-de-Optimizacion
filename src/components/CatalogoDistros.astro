@@ -1,0 +1,13 @@
+---
+import { distros } from '@/data/distros';
+import TarjetaDistro from '@/components/TarjetaDistro.astro';
+---
+
+<section class="not-prose my-8" aria-labelledby="distros-title">
+  <h2 id="distros-title" class="text-[1.7rem] font-semibold tracking-tight">Distribuciones recomendadas</h2>
+  <p class="mt-2 max-w-3xl text-[0.97rem] leading-relaxed text-muted">Las vistas y logos proceden de los sitios oficiales de cada proyecto (o de marcas de hardware asociadas). Los botones llevan a los sitios y descargas oficiales; sus versiones cambian, así que confirma la edición antes de instalar.</p>
+  <ul class="mt-6 grid gap-5 md:grid-cols-2">
+    {distros.map((distro) => <li><TarjetaDistro distro={distro} /></li>)}
+  </ul>
+  <p class="mt-4 text-[0.83rem] leading-relaxed text-muted">Las marcas y nombres pertenecen a sus respectivos proyectos. Las imágenes se usan con fines educativos y no están afiliadas con ellos.</p>
+</section>

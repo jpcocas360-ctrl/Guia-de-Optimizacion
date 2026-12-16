@@ -1,0 +1,46 @@
+---
+import Base from '@/layouts/Base.astro';
+import ListaGuias, { type GuiaLista } from '@/components/ListaGuias';
+import { getCollection } from 'astro:content';
+import { videosGuias } from '@/data/videos';
+
+const guias = (await getCollection('guias')).sort((a, b) => a.data.order - b.data.order);
+
+const lista: GuiaLista[] = guias.map((guia) => ({
+  id: guia.id,
+  title: guia.data.title,
+  description: guia.data.description,
+  categoria: guia.data.categoria,
+  level: guia.data.level,
+  minutes: guia.data.minutes,
+  order: guia.data.order,
+  image: guia.data.image,
+  imageAlt: guia.data.imageAlt,
+  video: Boolean(videosGuias[guia.id]),
+}));
+---
+
+<Base title="Guías" description="Busca y filtra las 21 guías paso a paso en español para optimizar o reinstalar Windows y empezar con Linux: punto de restauración, PC Manager, WinScript, Winhance, WinUtil, USB, ISOs y distribuciones.">
+  <section class="border-b border-line bg-surface py-12 sm:py-16">
+    <div class="wrap">
+      <nav aria-label="Ruta de navegación" class="font-mono text-[0.8rem] text-muted">
+        <a href="/" class="hover:text-brand-strong hover:underline hover:underline-offset-4">Inicio</a>
+        <span aria-hidden="true"> / </span>
+        <span aria-current="page">Guías</span>
+      </nav>
+      <p class="eyebrow mt-6">Guías</p>
+      <h1 class="mt-3 max-w-3xl text-[2.2rem] font-semibold leading-[1.06] tracking-[-0.03em] sm:text-[2.9rem]">
+        {guias.length} guías para hacerlo tú, en orden y sin sorpresas
+      </h1>
+      <p class="mt-4 max-w-2xl text-[1.05rem] leading-relaxed text-muted">
+        Escribe lo que te pasa o filtra por momento. Si es tu primera vez, empieza por las tres primeras; el resto está cuando lo necesites.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-10 sm:py-14">
+    <div class="wrap">
+      <ListaGuias client:load guias={lista} />
+    </div>
+  </section>
+</Base>

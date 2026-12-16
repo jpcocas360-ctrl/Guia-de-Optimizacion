@@ -1,0 +1,220 @@
+---
+import '@/styles/global.css';
+import BuscadorRapido from '@/components/BuscadorRapido';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+}
+
+const { title, description, path = Astro.url.pathname } = Astro.props;
+const fullTitle = title === 'Inicio' ? 'Optimiza Windows · Guías fáciles para Windows 10 y 11' : `${title} · Optimiza Windows`;
+
+const nav = [
+  { href: '/', label: 'Inicio' },
+  { href: '/herramientas/', label: 'Herramientas' },
+  { href: '/guias/', label: 'Guías' },
+  { href: '/isos/', label: 'ISOs' },
+  { href: '/seguridad/', label: 'Seguridad' },
+  { href: '/faq/', label: 'Preguntas' },
+];
+
+function isActive(href: string) {
+  return href === '/' ? path === '/' : path.startsWith(href);
+}
+---
+
+<!doctype html>
+<html lang="es" data-type="software">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="theme-color" content="#0b1a29" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="es_ES" />
+    <link rel="canonical" href={new URL(`${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`, Astro.site ?? 'https://jpcocas360-ctrl.github.io').toString()} />
+    <script is:inline>
+      (() => {
+        const base = '/Guia-de-Optimizacion';
+        const fix = (root = document) => {
+          root.querySelectorAll?.('a[href^="/"], img[src^="/"], link[href^="/"]').forEach((el) => {
+            for (const attr of ['href', 'src']) {
+              const value = el.getAttribute(attr);
+              if (value?.startsWith('/') && !value.startsWith('//') && !value.startsWith(base + '/')) {
+                el.setAttribute(attr, base + value);
+              }
+            }
+          });
+        };
+        fix();
+        new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
+          if (node instanceof Element) fix(node);
+        }))).observe(document.documentElement, { childList: true, subtree: true });
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col antialiased">
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg"
+    >
+      Saltar al contenido
+    </a>
+
+    <header class="sticky top-0 z-50 border-b border-line/80 bg-[#0b1a29] text-on-night">
+      <div class="wrap flex h-16 items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-2.5 rounded-md py-1 font-semibold tracking-tight text-on-night" aria-label="Optimiza Windows, ir al inicio">
+          <svg viewBox="0 0 32 32" class="size-8" aria-hidden="true">
+            <rect x="2" y="2" width="28" height="28" rx="7" fill="#112a3f" stroke="#8fc2ff" stroke-width="2"></rect>
+            <path d="M7 11h18" stroke="#8fc2ff" stroke-width="2"></path>
+            <path d="M11 19l3.5 3.5L22 15" fill="none" stroke="#7fe0b0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span class="text-[1.05rem]">Optimiza Windows</span>
+        </a>
+
+        <nav aria-label="Navegación principal" class="hidden lg:block">
+          <ul class="flex items-center gap-1">
+            {nav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                  class:list={[
+                    'inline-flex min-h-11 items-center rounded-md px-3 text-[0.95rem] font-medium transition-colors duration-150',
+                    isActive(item.href)
+                      ? 'bg-white/10 text-white'
+                      : 'text-on-night-muted hover:bg-white/5 hover:text-white',
+                  ]}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-abrir-buscador
+            aria-label="Buscar en el sitio"
+            class="inline-flex min-h-11 items-center gap-2 rounded-md border border-night-line px-3 text-[0.9rem] font-medium text-on-night transition-colors hover:bg-white/5"
+          >
+            <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <span class="hidden xl:inline">Buscar</span>
+            <kbd class="hidden rounded border border-night-line px-1.5 py-0.5 font-mono text-[0.68rem] text-on-night-muted xl:inline">Ctrl K</kbd>
+          </button>
+          <a
+            href="/guias/"
+            aria-current={path.startsWith('/guias') ? 'page' : undefined}
+            class="inline-flex min-h-11 items-center rounded-md border border-night-line px-3 text-[0.9rem] font-medium text-on-night transition-colors hover:bg-white/5"
+          >
+            Todas las guías
+          </a>
+          <a
+            href="/#empieza"
+            class="hidden min-h-11 items-center rounded-md bg-white px-4 text-[0.92rem] font-semibold text-night transition-[transform,background-color] duration-150 hover:-translate-y-px hover:bg-brand-soft sm:inline-flex"
+          >
+            Empezar por el paso 1
+          </a>
+          <details class="relative lg:hidden">
+            <summary
+              class="flex size-11 cursor-pointer list-none items-center justify-center rounded-md border border-night-line text-on-night transition-colors hover:bg-white/5 [&::-webkit-details-marker]:hidden"
+              aria-label="Abrir menú de navegación"
+            >
+              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"></path>
+              </svg>
+            </summary>
+            <div class="absolute right-0 top-12 w-60 rounded-lg border border-night-line bg-night p-2 shadow-xl">
+              <button
+                type="button"
+                data-abrir-buscador
+                class="mb-2 flex min-h-11 w-full items-center gap-2 rounded-md border border-night-line px-3 text-[0.95rem] font-medium text-on-night-muted transition-colors hover:bg-white/5 hover:text-white"
+              >
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="M20 20l-3.5-3.5"></path>
+                </svg>
+                Buscar en el sitio
+              </button>
+              <ul>
+                {nav.map((item) => (
+                  <li>
+                    <a
+                      href={item.href}
+                      aria-current={isActive(item.href) ? 'page' : undefined}
+                      class:list={[
+                        'flex min-h-11 items-center rounded-md px-3 text-[0.95rem] font-medium',
+                        isActive(item.href) ? 'bg-white/10 text-white' : 'text-on-night hover:bg-white/5',
+                      ]}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="contenido" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t border-night-line bg-night text-on-night">
+      <div class="wrap grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div class="max-w-md">
+          <p class="text-lg font-semibold">Optimiza Windows</p>
+          <p class="mt-2 text-[0.95rem] leading-relaxed text-on-night-muted">
+            Guías en español para optimizar o reinstalar Windows y empezar con Linux, explicadas paso a paso.
+          </p>
+          <p class="mt-4 text-[0.85rem] leading-relaxed text-on-night-muted">
+            Sitio independiente, sin afiliación con Microsoft. Windows es una marca registrada de Microsoft Corporation. Solo enlazamos herramientas y descargas de sus fuentes oficiales.
+          </p>
+        </div>
+        <nav aria-label="Secciones">
+          <p class="font-mono text-[0.8rem] text-on-night-muted">Explorar</p>
+          <ul class="mt-3 space-y-1">
+            {nav.slice(1).map((item) => (
+              <li>
+                <a href={item.href} class="inline-flex min-h-10 items-center text-[0.95rem] text-on-night transition-colors hover:text-white hover:underline hover:underline-offset-4">
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <p class="font-mono text-[0.8rem] text-on-night-muted">Recuerda</p>
+          <ul class="mt-3 space-y-1 text-[0.95rem] text-on-night-muted">
+            <li>Haz una copia de tus archivos importantes antes de instalar.</li>
+            <li>Descarga sistemas y programas desde sus fuentes oficiales.</li>
+            <li>Si no reconoces una opción del instalador, detente y consulta la documentación.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-night-line">
+        <div class="wrap flex flex-col gap-2 py-5 text-[0.85rem] text-on-night-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 Optimiza Windows. Contenido informativo, sin garantía.</p>
+          <p>Enlaces verificados en diciembre de 2026.</p>
+        </div>
+      </div>
+    </footer>
+
+    <BuscadorRapido client:load />
+  </body>
+</html>
