@@ -16,7 +16,7 @@ El sitio es estático y publica todas las guías sin inicio de sesión. GitHub P
 
 ## Tecnologías
 
-- [Astro](https://astro.build) 5 (salida estática) con content collections y rutas SSR para login, admin y guías
+- [Astro](https://astro.build) 5 (salida estática) con content collections
 - Tailwind CSS v4 (`@tailwindcss/vite`, tokens con `@theme inline`)
 - Islas React 19 puntuales: Radix UI, shadcn/ui (button, card, badge, checkbox, accordion) y Motion
 - Fuentes autoalojadas con Fontsource: Space Grotesk Variable e IBM Plex Mono
@@ -28,12 +28,10 @@ Requisitos: Node.js 22 o superior (probado con Node 26) y npm.
 ```bash
 npm install
 npm run dev        # http://localhost:4321
-npm run build      # genera dist/ y el servidor Node
+npm run build      # genera el sitio estático en dist/
 npm run preview    # sirve una vista previa
-npm start          # inicia el servidor standalone de producción
 ```
 
-El administrador de desarrollo se configura con `ADMIN_USER` y `ADMIN_PASSWORD` (por defecto `admin` / `root`). Configura credenciales propias antes de exponer el servidor y usa `DB_PATH` para elegir la ubicación persistente de SQLite. El acceso de estudiante valida que el CI y el correo tengan un formato institucional permitido, pero esa comprobación no sustituye una autenticación real de Unifranz.
 
 ## Estructura
 
@@ -46,7 +44,7 @@ src/
   layouts/Base.astro cabecera, navegación, pie y metas (monta el buscador)
   lib/indice.ts      normalización, puntuación y búsqueda del índice
   lib/utils.ts       helper cn() de shadcn
-  pages/             rutas públicas, indice.json, login, guías protegidas y panel admin
+  pages/             rutas públicas e indice.json
   styles/global.css  Tailwind v4, tokens y estilos de las guías
 public/
   favicon.svg

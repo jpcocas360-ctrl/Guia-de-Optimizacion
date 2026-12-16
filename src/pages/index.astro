@@ -85,7 +85,7 @@ const heroFacts = [
           Dinos qué le pasa a tu PC y te llevamos <span class="text-[#8fc2ff]">directo a la solución</span>.
         </h1>
         <p class="mt-5 max-w-2xl text-[1.05rem] leading-relaxed text-on-night-muted sm:text-[1.12rem]">
-          Busca por síntoma o por palabra («no arranca», «wifi», «iso», «linux») y entra en la guía exacta. Sin leer media web antes. Para abrir una guía completa se solicita iniciar sesión como estudiante.
+          Busca por síntoma o por palabra («no arranca», «wifi», «iso», «linux») y entra en la guía exacta. Sin leer media web antes.
         </p>
       </div>
 
@@ -280,7 +280,7 @@ const heroFacts = [
           <p class="eyebrow">Guías paso a paso</p>
           <h2 class="mt-3 text-[2rem] font-semibold tracking-tight sm:text-[2.5rem]">Explicado como si nunca lo hubieras hecho</h2>
           <p class="mt-4 text-[1.05rem] leading-relaxed text-muted">
-            Revisa los títulos y elige una ruta. El índice y esta lista son públicos; al abrir una guía te pediremos iniciar sesión.
+            Revisa los títulos y elige una ruta. Todas las guías están disponibles sin iniciar sesión.
           </p>
         </div>
         <a href="/guias/" class="inline-flex min-h-11 shrink-0 items-center self-start text-[0.95rem] font-semibold text-brand-strong underline decoration-brand/30 underline-offset-4 hover:text-ink md:self-auto">
@@ -305,7 +305,6 @@ const heroFacts = [
                     <a href={`/guias/${guia.id}/`} class="group flex min-h-11 items-start gap-3 py-3 text-[0.91rem] leading-snug hover:text-brand-strong">
                       <span class="font-mono text-[0.75rem] text-muted">{String(guia.data.order).padStart(2, '0')}</span>
                       <span class="flex-1 font-medium">{guia.data.title}</span>
-                      <span class="shrink-0 font-mono text-[0.7rem] text-muted group-hover:text-brand-strong" aria-label="Requiere iniciar sesión">🔒</span>
                     </a>
                   </li>
                 ))}
