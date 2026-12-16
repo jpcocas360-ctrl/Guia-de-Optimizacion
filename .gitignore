@@ -5,5 +5,5 @@ dist/
 shots/
 .DS_Store
 *.log
-data/
+/data/
 .env
